@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Circle to Search Enabler</string>
+    <string name="desc">Long-press nav handle for Circle to Search on AOSP Launcher3 (system_server + Google app)</string>
+    <string-array name="scope">
+        <item>android</item>
+        <item>com.google.android.googlequicksearchbox</item>
+    </string-array>
+</resources>

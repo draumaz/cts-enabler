@@ -1,0 +1,6 @@
+build/
+*.apk
+*.idsig
+*.zip
+# APK signing key: keep private and backed up (updates must be signed with the same key)
+*.keystore
