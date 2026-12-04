@@ -1,6 +1,7 @@
 id=cts_enabler
 name=Circle to Search Enabler
-version=1.2
-versionCode=3
+version=1.3
+versionCode=4
 author=draumaz
 description=Long-press nav handle for Circle to Search on AOSP Launcher3 GSIs. Needs Zygisk + Vector/LSPosed.
+updateJson=https://raw.githubusercontent.com/draumaz/cts-enabler/main/update.json

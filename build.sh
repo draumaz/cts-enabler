@@ -25,3 +25,16 @@ VER=$(grep '^version=' magisk/module.prop | cut -d= -f2)
 rm -f cts-enabler-magisk-*.zip
 (cd build/magisk && zip -qr9 "../../cts-enabler-magisk-v$VER.zip" .)
 echo "built $(pwd)/cts-enabler-magisk-v$VER.zip"
+
+# Magisk updateJson (served from main; points at the matching GitHub release asset)
+VC=$(grep '^versionCode=' magisk/module.prop | cut -d= -f2)
+REPO=https://github.com/draumaz/cts-enabler
+cat > update.json <<JSON
+{
+  "version": "v$VER",
+  "versionCode": $VC,
+  "zipUrl": "$REPO/releases/download/v$VER/cts-enabler-magisk-v$VER.zip",
+  "changelog": "https://raw.githubusercontent.com/draumaz/cts-enabler/main/CHANGELOG.md"
+}
+JSON
+echo "wrote $(pwd)/update.json"

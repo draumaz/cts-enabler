@@ -35,6 +35,14 @@ scope in Vector / LSPosed. Because it runs every boot, OTAs and server syncs can
 
 If it doesn't work, check `/data/adb/modules/cts_enabler/last_boot.log` and `adb logcat | grep -E "NavHandleLongPress|omni"`.
 
+Once installed, Magisk checks for new versions on its own (from v1.3 on).
+
+## Releasing
+
+Bump `version` / `versionCode` in `magisk/module.prop` (and the APK's `versionCode` in `AndroidManifest.xml`),
+run `./build.sh`, and add a `CHANGELOG.md` entry. Then commit (including the regenerated `update.json`), push,
+and publish a release named `vX.Y` with the zip attached.
+
 ## Uninstall
 
 Remove the module in Magisk and reboot. `uninstall.sh` deletes the launcher flag and turns device_config sync
