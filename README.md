@@ -57,3 +57,7 @@ generates `debug.keystore`. Keep it, because updates must be signed with the sam
 - The Pixel identity is set in `PROPS` in `src/dev/local/ctsenabler/Hook.java`. If a Google app update stops
   accepting it, change it to a newer Pixel.
 - Spoofing changes what Google sees about your device inside the Google app. Use at your own risk.
+
+## License
+
+[MIT](LICENSE)
