@@ -5,6 +5,7 @@ import android.os.Binder;
 import android.os.Build;
 import android.os.Process;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
 import java.util.HashMap;
@@ -141,16 +142,33 @@ public class Hook implements IXposedHookLoadPackage {
         }
     }
 
+    private static void setBuildField(Object unsafe, Method putObject, Method getOffset,
+            String name, String value) throws Exception {
+        Field f = Build.class.getDeclaredField(name);
+        long offset = ((Number) getOffset.invoke(f)).longValue();
+        putObject.invoke(unsafe, Build.class, offset, value);
+    }
+
     private void spoofPixel(ClassLoader cl) {
         try {
-            XposedHelpers.setStaticObjectField(Build.class, "MANUFACTURER", PROPS.get("ro.product.manufacturer"));
-            XposedHelpers.setStaticObjectField(Build.class, "BRAND", PROPS.get("ro.product.brand"));
-            XposedHelpers.setStaticObjectField(Build.class, "MODEL", PROPS.get("ro.product.model"));
-            XposedHelpers.setStaticObjectField(Build.class, "DEVICE", PROPS.get("ro.product.device"));
-            XposedHelpers.setStaticObjectField(Build.class, "PRODUCT", PROPS.get("ro.product.name"));
-            XposedHelpers.setStaticObjectField(Build.class, "BOARD", PROPS.get("ro.product.board"));
-            XposedHelpers.setStaticObjectField(Build.class, "HARDWARE", PROPS.get("ro.hardware"));
-            XposedHelpers.setStaticObjectField(Build.class, "FINGERPRINT", PROPS.get("ro.build.fingerprint"));
+            // Write static final Build fields via sun.misc.Unsafe.putObject(Build.class, offset, v):
+            //  - XposedHelpers.setStaticObjectField -> setStaticFinalField SIGSEGVs on Android 17 ART under Vector.
+            //  - Field.set throws IllegalAccessException on Android 17 (targetSdk 37) for final Build fields.
+            Class<?> unsafeCls = Class.forName("sun.misc.Unsafe");
+            Field theUnsafeField = unsafeCls.getDeclaredField("theUnsafe");
+            theUnsafeField.setAccessible(true);
+            Object unsafe = theUnsafeField.get(null);
+            Method putObject = unsafeCls.getMethod("putObject", Object.class, long.class, Object.class);
+            Method getOffset = Field.class.getMethod("getOffset");
+
+            setBuildField(unsafe, putObject, getOffset, "MANUFACTURER", PROPS.get("ro.product.manufacturer"));
+            setBuildField(unsafe, putObject, getOffset, "BRAND", PROPS.get("ro.product.brand"));
+            setBuildField(unsafe, putObject, getOffset, "MODEL", PROPS.get("ro.product.model"));
+            setBuildField(unsafe, putObject, getOffset, "DEVICE", PROPS.get("ro.product.device"));
+            setBuildField(unsafe, putObject, getOffset, "PRODUCT", PROPS.get("ro.product.name"));
+            setBuildField(unsafe, putObject, getOffset, "BOARD", PROPS.get("ro.product.board"));
+            setBuildField(unsafe, putObject, getOffset, "HARDWARE", PROPS.get("ro.hardware"));
+            setBuildField(unsafe, putObject, getOffset, "FINGERPRINT", PROPS.get("ro.build.fingerprint"));
 
             XC_MethodHook propHook = new XC_MethodHook() {
                 @Override
@@ -161,6 +179,7 @@ public class Hook implements IXposedHookLoadPackage {
             };
             XposedHelpers.findAndHookMethod("android.os.SystemProperties", cl, "get", String.class, propHook);
             XposedHelpers.findAndHookMethod("android.os.SystemProperties", cl, "get", String.class, String.class, propHook);
+            XposedBridge.log(TAG + "GSA spoofed to " + Build.MODEL);
         } catch (Throwable t) {
             XposedBridge.log(TAG + "GSA spoof failed");
             XposedBridge.log(t);
